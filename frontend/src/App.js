@@ -47,8 +47,15 @@ const setupAxiosInterceptors = (token, logoutFn) => {
 };
 
 function App() {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem("fightnet_token"));
+  const [user, setUser] = useState(() => {
+    try {
+      const savedUser = localStorage.getItem("fightnet_user");
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [token, setToken] = useState(() => localStorage.getItem("fightnet_token"));
   const [loading, setLoading] = useState(true);
 
   const login = (userData, authToken) => {
@@ -86,9 +93,12 @@ function App() {
           setToken(savedToken);
           localStorage.setItem("fightnet_user", JSON.stringify(response.data));
         } catch (error) {
-          console.log("Token validation failed, logging out");
+          console.log("Token validation failed, logging out", error);
           logout();
         }
+      } else {
+        // If there's no saved token, make sure state is fully cleared
+        logout();
       }
       setLoading(false);
     };
